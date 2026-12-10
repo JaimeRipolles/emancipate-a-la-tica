@@ -1,0 +1,512 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Emancípate a la tica</title>
+<meta name="claude:search" content="Prototipo interactivo de un portal tipo inmobiliaria de una campaña para vivir una estancia larga en comunidades rurales de Costa Rica desde España. Se filtran casas por zona, mes y duración, se abre la ficha con galería de fotos, lo que incluye y el precio estimado por noche, y se simula la reserva y la copia de llave que se regala a un familiar. Fotos grandes, carteles de Se alquila, colores de la bandera de Costa Rica y detalles verdes con hojas.">
+<meta name="description" content="Prototipo de la campaña Emancípate a la tica: tu primera casa propia, una estancia larga en una comunidad de Costa Rica.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday-occasion: a cheeky Spanish flat-hunting portal whose flats are in Costa Rica
+   IDEA the "SE ALQUILA" sign and the listing card of a property site
+   PICTURE large house photos in listing cards; the hero shows the volcano you get as a view
+   COLOUR cream ground, navy ink, flag red for signs and actions, blue support, deep green with leaves for nature and CO2
+   TYPE Anton for signs and titles + DM Sans for reading
+   LAYOUT laptop: hero photo left, title and search right, 3-col feed; phone: photo, title, search, 2-col feed */
+:root{color-scheme:light dark;--bg:light-dark(#F6F2E9,#0B1430);--card:light-dark(#FFFDF8,#121D40);--ink:light-dark(#0A1A3F,#F3EEE3);--soft:light-dark(#4A5672,#B9C3DD);--line:light-dark(#E3DCCB,#26335F);--blue:light-dark(#0B2E8A,#8FB0FF);--red:#CE1126;--redink:light-dark(#B50F21,#FF6B78);--green:light-dark(#1B7A45,#5FD394);--greenbg:light-dark(#E3F2E8,#13352A);--forest:#14532D;--ease:cubic-bezier(.23,1,.32,1);--leaf:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%22140%22%20height%3D%22140%22%20viewBox%3D%220%200%20140%20140%22%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-opacity%3D%22.10%22%20stroke-width%3D%222%22%3E%3Cpath%20d%3D%22M20%2060c10-28%2040-36%2056-30-6%2022-30%2042-56%2030z%22/%3E%3Cpath%20d%3D%22M20%2060l46-26%22/%3E%3Cpath%20d%3D%22M92%20128c-6-24%2012-46%2030-50%204%2020-10%2044-30%2050z%22/%3E%3Cpath%20d%3D%22M92%20128l26-46%22/%3E%3Cpath%20d%3D%22M78%2092c-20-6-30-26-26-40%2018%202%2032%2020%2026%2040z%22/%3E%3Cpath%20d%3D%22M78%2092L54%2054%22/%3E%3C/g%3E%3C/svg%3E")}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:80px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "DM Sans",Arial,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+img{max-width:100%;display:block}
+::selection{background:var(--red);color:#fff}
+a{color:inherit}
+button,select,input{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px;border-radius:6px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 max(4vw,16px)}
+.sign{font-family:Anton,Impact,"Arial Narrow",sans-serif;font-weight:400;text-transform:uppercase;letter-spacing:.01em;line-height:1.12}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 22px;border:0;border-radius:999px;background:var(--red);color:#fff;font-weight:700;cursor:pointer;text-decoration:none;transition:transform .14s var(--ease),background-color .2s}
+.btn:hover{background:#B00E20}.btn:active{transform:scale(.97)}
+.btn.ghost{background:transparent;color:inherit;box-shadow:inset 0 0 0 2px currentColor}
+.btn.ghost:hover{background:rgba(127,127,127,.12)}
+.view{animation:in .32s var(--ease) both}
+@keyframes in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.notice{background:var(--ink);color:var(--bg);font-size:13px;text-align:center;padding:7px 16px}
+.nav{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:saturate(1.4) blur(10px);border-bottom:1px solid var(--line)}
+.nav .wrap{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:64px;flex-wrap:wrap}
+.logo{display:flex;align-items:center;gap:10px;text-decoration:none}
+.logo .tag{background:var(--red);color:#fff;font-size:15px;padding:5px 9px 6px;border-radius:4px;transform:rotate(-2deg);line-height:1}
+.logo b{font-size:20px;color:var(--ink);line-height:1}
+.links{display:flex;gap:4px;flex-wrap:wrap}
+.links a{text-decoration:none;font-weight:500;padding:10px 12px;border-radius:999px;font-size:15px}
+.links a:hover{background:var(--line)}
+.links a[aria-current=page]{background:var(--ink);color:var(--bg)}
+@media(max-width:640px){.nav .wrap{gap:4px;padding-top:6px}.links{width:100%;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding-bottom:8px;margin:0 -4px}.links::-webkit-scrollbar{display:none}.links a{flex:none;padding:8px 12px;font-size:14px}.notice .long{display:none}}
+</style>
+<div class="notice">Prototipo de campaña<span class="long"> · Casas, familias y precios de ejemplo</span> · No se paga ni se guarda nada</div>
+<header class="nav"><div class="wrap">
+<a class="logo" href="#inicio" aria-label="Emancípate a la tica, inicio"><span class="sign tag">Se alquila</span><b class="sign">Emancípate a la tica</b></a>
+<nav class="links" aria-label="Secciones">
+<a href="#inicio" data-nav="inicio">Casas</a>
+<a href="#como-funciona" data-nav="como-funciona">Cómo funciona</a>
+<a href="#tu-huella" data-nav="tu-huella">Tu huella</a>
+<a href="#copia" data-nav="copia">Tengo una copia</a>
+</nav>
+</div></header>
+
+<style>#app{padding-bottom:72px}#app:has(.view>.greenband:last-child){padding-bottom:0}</style>
+<main id="app" tabindex="-1"></main>
+
+<style>
+.foot{background:var(--forest) var(--leaf);color:#E4F1E8;margin-top:0;border-top:1px solid rgba(255,255,255,.12);padding:40px 0 48px;font-size:14px}
+.foot .wrap{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:24px}
+.foot b{color:#fff}
+.foot p{margin:0}
+@media(max-width:700px){.foot .wrap{grid-template-columns:minmax(0,1fr)}}
+</style>
+<footer class="foot"><div class="wrap">
+<p><b>Emancípate a la tica</b> es una propuesta del grupo E227 (Jaime Ripollés y Carlos Barredo, The Core School) para Costa Rica x Excellence Lab 2026. Este portal es un prototipo para enseñar la idea: las casas, las familias, los precios y las experiencias son ejemplos.</p>
+<p>Fotos de las casas: imágenes de ejemplo generadas con IA. Fotos de las zonas: material de Costa Rica facilitado para el concurso. Las posadas de turismo rural están reguladas por la Ley 8724 de Costa Rica, reformada por la Ley 10049.</p>
+</div></footer>
+
+<style>
+.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);opacity:0;background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:12px;font-size:15px;max-width:min(92vw,520px);text-align:center;z-index:60;pointer-events:none;transition:opacity .25s var(--ease),transform .25s var(--ease)}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.lb{position:fixed;inset:0;z-index:70;background:rgba(5,10,28,.92);display:none;grid-template-rows:auto minmax(0,1fr) auto;color:#fff}
+.lb.on{display:grid;animation:in .2s var(--ease) both}
+.lb header{display:flex;justify-content:space-between;align-items:center;padding:12px 16px}
+.lb figure{margin:0;display:grid;place-items:center;padding:0 60px;min-height:0}
+.lb img{max-height:100%;max-width:100%;object-fit:contain;border-radius:10px}
+.lb footer{display:flex;justify-content:center;gap:12px;padding:14px}
+.lb button{min-width:48px;min-height:48px;border-radius:999px;border:0;background:rgba(255,255,255,.14);color:#fff;font-size:20px;cursor:pointer;padding:0 16px}
+.lb button:hover{background:rgba(255,255,255,.26)}
+@media(max-width:600px){.lb figure{padding:0 8px}}
+</style>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<div class="lb" id="lb" role="dialog" aria-modal="true" aria-label="Fotos de la casa">
+<header><span id="lbcap"></span><button type="button" id="lbx" aria-label="Cerrar">✕</button></header>
+<figure><img id="lbimg" alt=""></figure>
+<footer><button type="button" id="lbp" aria-label="Foto anterior">←</button><button type="button" id="lbn" aria-label="Foto siguiente">→</button></footer>
+</div>
+
+<style>
+/* hero */
+.hero{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);min-height:min(80svh,760px);border-bottom:1px solid var(--line)}
+.hero .pic{position:relative;overflow:hidden;background:var(--line)}
+.hero .pic img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:35% 70%;animation:slow 9s var(--ease) both}
+@keyframes slow{from{transform:scale(1.06)}to{transform:scale(1)}}
+.hero .pic .sign{position:absolute;left:24px;top:24px;background:var(--red);color:#fff;font-size:26px;padding:8px 14px 10px;border-radius:6px;transform:rotate(-3deg);box-shadow:0 6px 18px rgba(5,12,35,.25);line-height:1}
+.hero .txt{position:relative;padding:clamp(28px,4vw,56px) max(4vw,16px);display:grid;align-content:center;gap:22px;overflow:hidden}
+.hero .txt>*{position:relative}
+.hero .sprig{position:absolute;right:-30px;top:-20px;width:190px;color:var(--green);opacity:.16;pointer-events:none}
+.hero h1{margin:0;font-size:clamp(46px,5.4vw,84px);line-height:1.14;text-wrap:balance;color:var(--ink)}
+.hero h1 span{display:block;color:var(--redink)}
+.hero .lead{font-size:18px;max-width:40ch;margin:0;color:var(--soft)}
+.search{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:18px;padding:20px;box-shadow:0 14px 36px rgba(10,26,63,.10);display:grid;gap:12px}
+.search h2{margin:0;font-size:18px}
+.search label,.box label{display:grid;gap:4px;font-size:14px;font-weight:500;color:var(--soft)}
+.search select,.box select{min-height:48px;border:1.5px solid var(--line);border-radius:12px;padding:0 12px;background:var(--bg);font-size:16px;color:var(--ink)}
+.search .row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.hint{font-size:14px;margin:0;padding:10px 12px;border-radius:10px;background:var(--greenbg);color:var(--green)}
+#hint:empty{display:none}
+@media(max-width:900px){.hero{grid-template-columns:minmax(0,1fr);min-height:auto}.hero .pic{aspect-ratio:4/3}}
+/* feed */
+.feedhead{display:flex;justify-content:space-between;align-items:end;gap:16px;flex-wrap:wrap;margin:48px 0 20px}
+.feedhead h2{margin:0;font-size:clamp(32px,4vw,48px)}
+.feedhead p{margin:4px 0 0;color:var(--soft)}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{border:1.5px solid var(--line);background:var(--card);border-radius:999px;min-height:40px;padding:0 14px;cursor:pointer;font-weight:500;font-size:14px;transition:transform .14s var(--ease)}
+.chip:active{transform:scale(.97)}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px}
+@media(max-width:980px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.card{position:relative;background:var(--card);border-radius:18px;overflow:hidden;border:1px solid var(--line);transition:transform .25s var(--ease),box-shadow .25s var(--ease);text-decoration:none;display:flex;flex-direction:column}
+.card:hover{transform:translateY(-2px);box-shadow:0 14px 30px rgba(10,26,63,.12)}
+.card .ph{position:relative;aspect-ratio:4/3;overflow:hidden;background:var(--line)}
+.card .ph img{width:100%;height:100%;object-fit:cover;transition:transform .5s var(--ease)}
+.card:hover .ph img{transform:scale(1.03)}
+.ribbon{position:absolute;left:12px;top:12px;background:var(--red);color:#fff;font-size:17px;padding:5px 9px 6px;border-radius:4px;line-height:1}
+.badge{position:absolute;left:12px;bottom:12px;background:rgba(255,253,248,.94);color:#0A1A3F;font-size:13px;font-weight:700;padding:5px 10px;border-radius:999px}
+.fav{position:absolute;right:10px;top:10px;width:44px;height:44px;border-radius:50%;border:0;background:rgba(255,253,248,.94);color:#0A1A3F;display:grid;place-items:center;cursor:pointer;transition:transform .14s var(--ease)}
+.fav:active{transform:scale(.9)}
+.fav[aria-pressed=true] svg{fill:var(--red);stroke:var(--red)}
+.card .body{padding:16px 18px 18px;display:grid;gap:6px;flex:1;align-content:start}
+.card h3{margin:0;font-size:19px;line-height:1.25}
+.card .loc{color:var(--soft);font-size:14px;margin:0}
+.card .price{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-top:auto;padding-top:10px;border-top:1px solid var(--line)}
+.card .price b{font-size:22px;white-space:nowrap}
+.card .price small{font-size:13px;color:var(--soft);font-weight:400}
+.card .price>span{font-size:13px;color:var(--soft)}
+@media(max-width:620px){.grid{gap:12px}.card{border-radius:14px}.card .body{padding:10px 11px 12px;gap:3px}.card h3{font-size:15px}.card .loc .z,.card .price>span,.badge{display:none}.card .price b{font-size:18px}.ribbon{font-size:13px;left:8px;top:8px;padding:4px 6px 5px}.fav{width:40px;height:40px;right:6px;top:6px}.fav svg{width:18px;height:18px}}
+.empty{grid-column:1/-1;padding:40px;text-align:center;border:1.5px dashed var(--line);border-radius:18px;color:var(--soft)}
+/* green band */
+.greenband{background:var(--forest) var(--leaf);color:#fff;margin-top:56px}
+.greenband .wrap{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:32px;align-items:center;padding-top:48px;padding-bottom:48px}
+.greenband h2{margin:0 0 10px;font-size:clamp(30px,3.6vw,46px)}
+.greenband p{margin:0 0 14px;color:#DCEFE2;max-width:52ch}
+.ton{display:flex;align-items:end;gap:16px;min-height:220px}
+.ton .bar{flex:1;border-radius:12px 12px 0 0;display:grid;align-content:end;padding:12px;color:#fff;font-weight:700;font-size:22px}
+.ton .em{height:150px;background:rgba(255,255,255,.18)}
+.ton .co{height:200px;background:#2FA866}
+.ton small{display:block;font-weight:400;font-size:14px;opacity:.92}
+@media(max-width:760px){.greenband .wrap{grid-template-columns:minmax(0,1fr)}}
+h2.big{font-size:clamp(32px,4vw,48px);margin:0 0 18px}
+.leafico{display:inline-block;width:1em;height:1em;vertical-align:-.12em;margin-right:4px}
+</style>
+
+<style>
+/* detail */
+.back{display:inline-flex;align-items:center;gap:6px;margin:24px 0 16px;text-decoration:none;font-weight:500;color:var(--soft);min-height:44px}
+.back:hover{color:var(--ink)}
+.gal{position:relative;display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr) minmax(0,1fr);grid-template-rows:repeat(2,minmax(0,1fr));gap:8px;border-radius:20px;overflow:hidden;aspect-ratio:2.1/1}
+.gal button{padding:0;border:0;background:var(--line);cursor:zoom-in;overflow:hidden}
+.gal button:first-child{grid-row:span 2}
+.gal.n2{grid-template-columns:minmax(0,2fr) minmax(0,1fr);grid-template-rows:minmax(0,1fr)}.gal.n2 button:first-child{grid-row:auto}
+.gal.n3{grid-template-columns:minmax(0,2fr) minmax(0,1fr)}
+.gal.n4 button:nth-child(4){grid-column:span 2}
+@media(max-width:700px){.gal.n4 button:nth-child(4){grid-column:auto}}
+.gal img{width:100%;height:100%;object-fit:cover;transition:transform .4s var(--ease)}
+.gal button:hover img{transform:scale(1.03)}
+.gal .all{position:absolute;right:14px;bottom:14px;background:var(--card);color:var(--ink);border:0;border-radius:999px;min-height:44px;padding:0 16px;font-weight:700;cursor:pointer;box-shadow:0 6px 18px rgba(5,12,35,.2)}
+@media(max-width:700px){.gal{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;aspect-ratio:auto;border-radius:16px;gap:8px;scrollbar-width:none}.gal::-webkit-scrollbar{display:none}.gal button{flex:0 0 86%;aspect-ratio:4/3;scroll-snap-align:start;border-radius:14px}.gal .all{display:none}}
+.det{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:40px;margin-top:28px;align-items:start}
+@media(max-width:900px){.det{grid-template-columns:minmax(0,1fr);gap:24px}}
+.det h1{margin:0;font-size:clamp(32px,4.2vw,50px);line-height:1.08;text-wrap:balance}
+.det .loc{color:var(--soft);margin:8px 0 14px}
+.tags{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 6px;padding:0}
+.tags li{list-style:none;border:1.5px solid var(--blue);color:var(--blue);border-radius:999px;padding:4px 12px;font-size:14px;font-weight:700}
+.tags li.g{border-color:var(--green);background:var(--green);color:#fff}
+.det h2{font-size:22px;margin:28px 0 10px}
+.inc{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
+.inc>div{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px 18px}
+.inc ul{margin:8px 0 0;padding:0}
+.inc li{list-style:none;margin:6px 0;padding-left:26px;position:relative}
+.inc .yes li::before{content:"✓";position:absolute;left:0;color:var(--green);font-weight:700}
+.inc .no li::before{content:"–";position:absolute;left:4px;color:var(--soft)}
+@media(max-width:560px){.inc{grid-template-columns:minmax(0,1fr)}}
+.box{position:sticky;top:84px;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:22px;box-shadow:0 10px 30px rgba(10,26,63,.08);display:grid;gap:14px}
+.box .tot{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.box .tot b{font-size:38px;line-height:1.1;font-family:Anton,Impact,sans-serif;font-weight:400}
+.seg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.seg button{min-height:44px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);cursor:pointer;font-size:14px;font-weight:500;padding:0 4px}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.brk{margin:0;padding:0;font-size:14px}
+.brk li{list-style:none;display:flex;justify-content:space-between;gap:12px;padding:5px 0;border-bottom:1px dashed var(--line)}
+.brk li span:last-child{white-space:nowrap;font-variant-numeric:tabular-nums}
+.brk li.g{color:var(--green);font-weight:700}
+.small{font-size:13px;color:var(--soft);margin:0}
+.mbar{display:none}
+@media(max-width:900px){.box{position:static}.mbar{display:flex;position:sticky;bottom:0;z-index:15;background:var(--card);border-top:1px solid var(--line);padding:10px max(4vw,16px);justify-content:space-between;align-items:center;gap:12px;margin-top:24px}.mbar b{font-size:20px}}
+</style>
+
+<style>
+/* flow + pages */
+.flow{max-width:760px;margin:32px auto 0}
+.steps{display:flex;gap:8px;margin:0 0 22px;padding:0}
+.steps li{list-style:none;flex:1;height:6px;border-radius:6px;background:var(--line)}
+.steps li.on{background:var(--red)}
+.flow h1{font-size:clamp(32px,4.4vw,52px);margin:0 0 10px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:22px;margin:18px 0;display:grid;gap:12px}
+.panel p{margin:0}
+.sum{display:grid;grid-template-columns:120px minmax(0,1fr);gap:16px;align-items:center}
+.sum img{border-radius:12px;aspect-ratio:1;object-fit:cover}
+.stepper{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.stepper button{width:44px;height:44px;border-radius:50%;border:1.5px solid var(--line);background:var(--bg);font-size:20px;cursor:pointer}
+.stepper output{min-width:2ch;text-align:center;font-weight:700;font-size:18px}
+.clause{display:flex;gap:12px;align-items:flex-start;padding:12px 0;border-bottom:1px solid var(--line);cursor:pointer}
+.clause input{width:22px;height:22px;margin-top:2px;accent-color:var(--red);flex:none}
+.acts{display:flex;gap:10px;flex-wrap:wrap;justify-content:space-between}
+.keyart{display:grid;place-items:center;padding:24px 0;color:var(--red)}
+.keyart svg{width:min(320px,80%);animation:keyin .9s var(--ease) both}
+@keyframes keyin{from{opacity:0;transform:translateX(-40px) rotate(-30deg)}to{opacity:1;transform:none}}
+.opts{display:grid;gap:10px}
+.opt{position:relative;display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px;align-items:center;border:1.5px solid var(--line);border-radius:16px;padding:12px;cursor:pointer;background:var(--card)}
+.opt:has(input:checked){border-color:var(--red);box-shadow:0 0 0 2px var(--red) inset}
+.opt img{width:96px;height:72px;border-radius:10px;object-fit:cover}
+.opt input{position:absolute;opacity:0}
+.opt b{display:block}
+.opt span{color:var(--soft);font-size:15px}
+.giftcard{background:var(--blue);color:#fff;border-radius:22px;padding:24px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:18px;align-items:center}
+.giftcard p{margin:6px 0 0;color:#DCE5FF}
+.giftcard svg{width:96px;color:#fff}
+.rot{display:inline-block;color:#fff;font-weight:700;border-bottom:2px solid #FFD7DB;animation:rot .4s var(--ease)}
+@keyframes rot{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@media(max-width:560px){.giftcard{grid-template-columns:minmax(0,1fr);gap:8px}.giftcard svg{width:72px}}
+.tree{background:var(--forest) var(--leaf);color:#fff;border-radius:20px;padding:22px;margin-top:24px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px;align-items:center}
+.tree p{margin:4px 0 0;color:#DCEFE2}
+.tree svg{width:56px;color:#7EE0A6}
+.faq details{border-bottom:1px solid var(--line);padding:14px 0}
+.faq summary{cursor:pointer;font-weight:700;font-size:18px;list-style:none;display:flex;justify-content:space-between;gap:12px;min-height:32px;align-items:center}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:"+";font-size:24px;color:var(--red)}
+.faq details[open] summary::after{content:"–"}
+.faq p{margin:10px 0 0;color:var(--soft)}
+.pg{padding:48px 0 16px}
+.pg h1{font-size:clamp(40px,6vw,80px);margin:0 0 12px;line-height:1.05}
+.pg p{max-width:62ch;font-size:18px;margin:0}
+.how{margin:0;padding:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px}
+.how li{list-style:none;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px}
+.how li b{display:block;font-size:17px;margin:6px 0 4px}
+.how li p{margin:0;font-size:15px;color:var(--soft)}
+.how .n{font-family:Anton,Impact,sans-serif;font-size:30px;color:var(--red);line-height:1.1}
+.how li:last-child{background:var(--blue);color:#fff;border-color:var(--blue)}
+.how li:last-child p{color:#DCE5FF}.how li:last-child .n{color:#fff}
+@media(max-width:900px){.how{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.three div{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:22px}
+.three .k{font-family:Anton,Impact,sans-serif;font-size:28px;line-height:1.1;text-transform:uppercase;color:var(--blue)}
+.three b{display:block;font-size:17px;margin:2px 0 6px;color:var(--redink)}
+.three p{margin:0;color:var(--soft)}
+@media(max-width:760px){.three{grid-template-columns:minmax(0,1fr)}}
+.days{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.days article{background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden}
+.days img{aspect-ratio:16/10;width:100%;object-fit:cover}
+.days h3{margin:0;font-size:17px;padding:14px 16px 4px}
+.days ul{margin:0;padding:0 16px 14px}
+.days li{list-style:none;display:grid;grid-template-columns:5.5em minmax(0,1fr);gap:8px;padding:6px 0;border-bottom:1px solid var(--line);font-size:14px}
+.days li:last-child{border:0}
+.days li b{white-space:nowrap}
+@media(max-width:1000px){.days{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.days{grid-template-columns:minmax(0,1fr)}}
+.reasons{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.reasons div{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px}
+.reasons b{display:block;font-size:19px;margin-bottom:6px;color:var(--green)}
+.reasons p{margin:0;color:var(--soft)}
+@media(max-width:760px){.reasons{grid-template-columns:minmax(0,1fr)}}
+.band{padding:48px 0 0}
+</style>
+
+<script>
+{
+const KEY='<svg viewBox="0 0 320 140" aria-hidden="true"><circle cx="62" cy="70" r="52" fill="none" stroke="currentColor" stroke-width="18"/><rect x="108" y="60" width="200" height="20" rx="4" fill="currentColor"/><rect x="250" y="80" width="16" height="34" rx="3" fill="currentColor"/><rect x="282" y="80" width="16" height="24" rx="3" fill="currentColor"/><rect x="214" y="80" width="16" height="20" rx="3" fill="currentColor"/></svg>';
+const HEART='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.4-9.3C1.2 8.2 3.4 4.5 7 4.5c2 0 3.4 1.1 5 3 1.6-1.9 3-3 5-3 3.6 0 5.8 3.7 4.4 7.2C19.5 16.4 12 21 12 21z"/></svg>';
+const LEAF='<svg class="leafico" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M20 3C9 3 4 9 4 15c0 2 .6 3.6 1.5 4.8L3 22l1.4 1.4 2.6-2.6C8.3 21.6 9.8 22 11.5 22 17 22 21 16 20 3zM8 18c2-5 5-8 9-10-3 3-5.5 6-7.4 10H8z"/></svg>';
+const SPRIG='<svg class="sprig" viewBox="0 0 200 200" aria-hidden="true"><g fill="currentColor"><path d="M100 196C98 140 104 80 150 10l6 4C114 82 106 140 108 196z"/><path d="M118 120c-30-6-52-30-52-56 26 4 48 26 52 56z"/><path d="M128 84c4-28 28-48 56-50-2 28-26 48-56 50z"/><path d="M112 160c-30 2-56-16-62-40 26-2 52 14 62 40z"/><path d="M140 46c-8-22 0-40 16-46 8 20 0 38-16 46z"/></g></svg>';
+const TREE='<svg viewBox="0 0 64 64" aria-hidden="true"><path fill="currentColor" d="M32 4c-9 0-16 7-16 15 0 2 .4 4 1.2 5.7C12.8 27 10 31.3 10 36c0 7.7 6.3 14 14 14h5v10h6V50h5c7.7 0 14-6.3 14-14 0-4.7-2.8-9-7.2-11.3.8-1.7 1.2-3.7 1.2-5.7C48 11 41 4 32 4z"/></svg>';
+const MONTHS=['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
+const DUR=[{n:14,t:'2 semanas'},{n:21,t:'3 semanas'},{n:30,t:'1 mes'},{n:45,t:'Más de un mes'}];
+const ZONES=['Todas','Caribe','Valle Central','Zona Norte','Pacífico'];
+// Precios de ejemplo: vuelo i/v 700 €, comidas 18 €/noche, RuTica 10 €/noche, traslados 8 €/noche. La compensación (28 €) va incluida.
+const FLIGHT=700,CO2=28,FOOD=18,ACT=10,MOVE=8;
+const ROOMS=['Fachada','Tu habitación','Tu baño','La cocina de la familia','Zona común'];
+const H=[
+{id:'volcan',t:'Habitación con vistas al volcán',z:'Zona Norte',l:'La Fortuna de San Carlos, Alajuela',area:['volcan','zumos'],stay:34,fam:'la familia Quesada',tags:['Volcán Arenal','Aguas termales cerca','Desayuno tico'],
+ rut:[['Mañana','Café y gallo pinto con tus vecinos'],['Mediodía','Huerta y ordeño en la finca de al lado'],['Tarde','Ruta a pie por el bosque del volcán'],['Noche','Cena en casa o fuera, tú eliges']]},
+{id:'manzanillo',t:'Cabina a dos calles de la playa',z:'Caribe',l:'Manzanillo, Limón',area:['manzanillo','perezoso'],stay:32,fam:'la familia Brown',tags:['Playa','Selva','Cocina caribeña'],best:[8,9],
+ rut:[['Mañana','Playa antes de que apriete el sol'],['Mediodía','Rondón y pan bon con tus vecinos'],['Tarde','Sendero entre perezosos y monos'],['Noche','Calypso en el pueblo']]},
+{id:'cafetal',t:'Casa entre cafetales',z:'Valle Central',l:'Zona de Los Santos, San José',area:['cafe','platos'],stay:30,fam:'la familia Mora',tags:['Café de altura','Montaña','Huerta'],best:[8,9],
+ rut:[['Mañana','Recogida y tueste de café con la cooperativa'],['Mediodía','Comida de mercado'],['Tarde','Mirador y cata en la finca'],['Noche','Fuego, guitarra y café, claro']]},
+{id:'nuboso',t:'Cabaña en el bosque nuboso',z:'Valle Central',l:'San Gerardo de Dota, San José',area:['dota','desayuno'],stay:36,fam:'la familia Solano',tags:['Bosque nuboso','Río','Aves'],best:[8,9],
+ rut:[['Mañana','Paseo al amanecer para ver quetzales'],['Mediodía','Trucha del río con tus vecinos'],['Tarde','Catarata y baño frío'],['Noche','Manta, chocolate y estrellas']]},
+{id:'catarata',t:'Casa junto a la catarata',z:'Zona Norte',l:'Bajos del Toro, Alajuela',area:['catarata','platos'],stay:31,fam:'la familia Vargas',tags:['Cataratas','Montaña','Queso de la zona'],
+ rut:[['Mañana','Bajada a la catarata con un vecino'],['Mediodía','Queso y tortillas de la casa'],['Tarde','Taller en la lechería del pueblo'],['Noche','Lectura y lluvia sobre el techo']]},
+{id:'golfo',t:'Cabina frente al Golfo Dulce',z:'Pacífico',l:'Golfo Dulce, Puntarenas',area:['golfo','cahuita'],stay:33,fam:'la familia Jiménez',tags:['Mar en calma','Manglar','Pesca local'],
+ rut:[['Mañana','Kayak por el manglar'],['Mediodía','Pescado del día con la familia'],['Tarde','Snorkel o siesta en la hamaca'],['Noche','Atardecer en el muelle']]},
+{id:'nicoya',t:'Casa surfera en la península',z:'Pacífico',l:'Península de Nicoya, Puntarenas',area:['nicoya','surf'],stay:35,fam:'la familia Rodríguez',tags:['Surf','Playa','Atardeceres'],
+ rut:[['Mañana','Clase de surf con un vecino'],['Mediodía','Casado en la soda del pueblo'],['Tarde','Playa escondida en barca'],['Noche','Atardecer, y mañana más']]},
+{id:'cahuita',t:'Casa caribeña entre cacaotales',z:'Caribe',l:'Cahuita, Limón',area:['cahuita','cocles'],stay:32,fam:'la familia Campbell',tags:['Arrecife','Parque nacional','Cacao'],best:[8,9],
+ rut:[['Mañana','Snorkel en el arrecife'],['Mediodía','Patí y agua de pipa'],['Tarde','Taller de cacao con tus vecinos'],['Noche','Música en el porche']]}
+];
+const AI={volcan:[1,2,3,4,5],manzanillo:[1,2,3,4,5],cafetal:[1,2,3,4,5],nuboso:[1,2,3,4,5],catarata:[1,2,3,4,5],golfo:[1,2,3,4,5],nicoya:[1,2,3,4,5],cahuita:[1,2,3,4,5]};
+const pics=h=>(AI[h.id]||[]).map(n=>({src:`casa-${h.id}-${n}.jpg`,cap:ROOMS[n-1]})).concat(h.area.map(a=>({src:`zona-${a}.jpg`,cap:'La zona'})));
+const OF=[{id:'cafe',t:'Un día en una finca de café',d:'Recoger, tostar y probar tu café con una familia cafetalera.',img:'casa-cafetal-4.jpg'},{id:'cacao',t:'Un día haciendo chocolate',d:'Del cacao al chocolate con una familia del Caribe.',img:'casa-cahuita-4.jpg'},{id:'guia',t:'Un día de guía con la comunidad',d:'Acompañar a un guía local en su ruta de cada día.',img:'zona-catarata.jpg'}];
+const FAM=['Tu hermana','Tu padre','Tu tía','Tu primo','Tu madre','Tu abuelo','Tu mejor amiga'];
+const S={zone:'Todas',month:5,dur:21,trav:1,favs:{}};
+try{S.favs=JSON.parse(localStorage.getItem('eat-favs')||'{}')}catch(e){}
+const $=s=>document.querySelector(s);
+const app=$('#app');
+const eur=n=>new Intl.NumberFormat('es-ES',{style:'currency',currency:'EUR',maximumFractionDigits:0}).format(n);
+const night=(h,d)=>Math.round(FLIGHT/d+h.stay+FOOD+ACT+MOVE);
+const green=m=>m>=4&&m<=10;
+const best=(h,m)=>h.best&&h.best.includes(m);
+const durT=()=>DUR.find(d=>d.n==S.dur).t;
+let tt;const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),2800)};
+const opt=(arr,sel,f)=>arr.map((v,i)=>{const [val,lab]=f(v,i);return `<option value="${val}"${val==sel?' selected':''}>${lab}</option>`}).join('');
+const img=(src,a,eager)=>`<img src="${src}" alt="${a}" ${eager?'':'loading="lazy"'} decoding="async">`;
+let rotT;
+
+function card(h){
+ const fav=!!S.favs[h.id];
+ return `<a class="card" href="#casa-${h.id}">
+ <div class="ph">${img(pics(h)[0].src,h.t)}<span class="sign ribbon">Se alquila</span>
+ ${best(h,S.month)?'<span class="badge">Recomendada en '+MONTHS[S.month].toLowerCase()+'</span>':''}
+ <button class="fav" type="button" data-fav="${h.id}" aria-pressed="${fav}" aria-label="${fav?'Quitar de guardadas':'Guardar casa'}">${HEART}</button></div>
+ <div class="body"><h3>${h.t}</h3><p class="loc">${h.l.split(',')[0]}<span class="z"> · ${h.z}</span></p>
+ <div class="price"><span>Todo incluido</span><b>${eur(night(h,S.dur))}<small> /noche</small></b></div></div></a>`;
+}
+function list(){
+ let r=H.filter(h=>S.zone==='Todas'||h.z===S.zone);
+ r.sort((a,b)=>(best(b,S.month)?1:0)-(best(a,S.month)?1:0));
+ return r.length?r.map(card).join(''):'<div class="empty">No hay casas de ejemplo en esta zona.</div>';
+}
+function hint(){
+ if(S.month===8||S.month===9) return '<p class="hint">Septiembre y octubre son los meses más lluviosos en gran parte del país: te enseñamos primero casas del Caribe y del Valle Central.</p>';
+ if(green(S.month)) return `<p class="hint">${LEAF}Temporada verde: el país más verde y con menos gente.</p>`;
+ return '';
+}
+function home(){
+ app.innerHTML=`<div class="view">
+ <section class="hero"><div class="pic">${img('zona-volcan.jpg','Chica haciendo yoga frente al volcán Arenal',true)}<span class="sign">Se alquila</span></div>
+ <div class="txt">${SPRIG}<h1 class="sign">Tu primer piso. <span>Con vistas al volcán.</span></h1>
+ <p class="lead">Estancias largas en comunidades de Costa Rica: tu llave, tus vecinos ticos y tu tiempo. Vuelo y estancia, todo incluido.</p>
+ <form class="search" id="srch"><h2>Busca tu casa tica</h2>
+ <label for="f-zone">Zona<select id="f-zone">${opt(ZONES,S.zone,v=>[v,v==='Todas'?'Todo Costa Rica':v])}</select></label>
+ <div class="row"><label for="f-month">Mes en 2027<select id="f-month">${opt(MONTHS,S.month,(v,i)=>[i,v])}</select></label>
+ <label for="f-dur">Cuánto tiempo<select id="f-dur">${opt(DUR,S.dur,v=>[v.n,v.t])}</select></label></div>
+ <div id="hint">${hint()}</div>
+ <button class="btn" type="submit">Ver casas</button></form></div></section>
+ <div class="wrap" id="casas">
+ <div class="feedhead"><div><h2 class="sign">Casas en comunidades</h2><p id="fp">Habitación con baño propio en posadas de turismo rural. Precio por noche para ${durT().toLowerCase()}.</p></div>
+ <div class="chips" role="group" aria-label="Filtrar por zona">${ZONES.map(z=>`<button class="chip" type="button" data-zone="${z}" aria-pressed="${S.zone===z}">${z}</button>`).join('')}</div></div>
+ <div class="grid" id="grid">${list()}</div>
+ <p class="small" style="margin-top:14px">Fichas y fotos de ejemplo para el prototipo. Las casas reales saldrían de posadas de turismo rural comunitario registradas ante el ICT.</p>
+ </div>
+ <section class="greenband"><div class="wrap"><div><h2 class="sign">${LEAF}Tu vuelo, compensado</h2><p>Un viaje de ida y vuelta Madrid–San José emite unas 3 toneladas de CO₂ por persona. Compensamos 4 con el programa del Instituto Costarricense de Turismo y FONAFIFO. No te lo cobramos aparte: va incluido.</p><a class="btn ghost" href="#tu-huella">Cómo lo calculamos</a></div>
+ <div class="ton" aria-label="3 toneladas emitidas, 4 compensadas"><div class="bar em">3 t<small>emite tu vuelo</small></div><div class="bar co">4 t<small>compensamos</small></div></div></div></section>
+ </div>`;
+ const fz=$('#f-zone'),fm=$('#f-month'),fd=$('#f-dur');
+ const upd=()=>{$('#grid').innerHTML=list();$('#hint').innerHTML=hint();document.querySelectorAll('[data-zone]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.zone===S.zone));$('#fp').textContent=`Habitación con baño propio en posadas de turismo rural. Precio por noche para ${durT().toLowerCase()}.`};
+ fz.onchange=()=>{S.zone=fz.value;upd()};fm.onchange=()=>{S.month=+fm.value;upd()};fd.onchange=()=>{S.dur=+fd.value;upd()};
+ $('#srch').onsubmit=e=>{e.preventDefault();$('#casas').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})};
+ document.querySelectorAll('[data-zone]').forEach(b=>b.onclick=()=>{S.zone=b.dataset.zone;fz.value=S.zone;upd()});
+}
+function brk(h,d,t){
+ const stay=h.stay*d,food=FOOD*d,act=ACT*d,mov=MOVE*d,tot=(FLIGHT+stay+food+act+mov)*t;
+ return {tot,rows:[['Vuelo de ida y vuelta',FLIGHT*t],['Tu habitación ('+d+' noches)',stay*t],['Comidas con la familia',food*t],['Tu RuTica (actividades)',act*t],['Traslados en el país',mov*t]]};
+}
+// lightbox
+let LB=[],LBi=0;
+const lbShow=()=>{$('#lbimg').src=LB[LBi].src;$('#lbimg').alt=LB[LBi].cap;$('#lbcap').textContent=`${LB[LBi].cap} · ${LBi+1}/${LB.length}`};
+const lbOpen=(arr,i)=>{LB=arr;LBi=i;lbShow();$('#lb').classList.add('on');$('#lbx').focus()};
+const lbClose=()=>$('#lb').classList.remove('on');
+$('#lbx').onclick=lbClose;$('#lbp').onclick=()=>{LBi=(LBi+LB.length-1)%LB.length;lbShow()};$('#lbn').onclick=()=>{LBi=(LBi+1)%LB.length;lbShow()};
+$('#lb').onclick=e=>{if(e.target.id==='lb'||e.target.tagName==='FIGURE')lbClose()};
+addEventListener('keydown',e=>{if(!$('#lb').classList.contains('on'))return;if(e.key==='Escape')lbClose();if(e.key==='ArrowRight')$('#lbn').click();if(e.key==='ArrowLeft')$('#lbp').click()});
+
+function detail(id){
+ const h=H.find(x=>x.id===id);if(!h)return route('inicio');
+ const P=pics(h);
+ app.innerHTML=`<div class="view wrap">
+ <a class="back" href="#inicio">← Volver a las casas</a>
+ <div class="gal n${Math.min(5,P.length)}" id="gal">${P.slice(0,Math.min(5,P.length)).map((p,i)=>`<button type="button" data-i="${i}" aria-label="Ver foto: ${p.cap}">${img(p.src,p.cap,i===0)}</button>`).join('')}<button type="button" class="all" data-i="0">Ver las ${P.length} fotos</button></div>
+ <div class="det"><div>
+ <h1>${h.t}</h1><p class="loc">${h.l} · ${h.z} · Vives al lado de ${h.fam}</p>
+ <ul class="tags">${h.tags.map(t=>`<li>${t}</li>`).join('')}<li class="g">${LEAF}CO₂ del vuelo compensado</li></ul>
+ <h2>Qué incluye</h2>
+ <div class="inc"><div class="yes"><b>Incluido</b><ul><li>Vuelo directo Madrid–San José, ida y vuelta</li><li>Habitación solo para ti, con baño propio</li><li>Desayuno y cena con la familia</li><li>Actividades de tu RuTica</li><li>Traslados dentro del país</li><li>Compensación del CO₂ del vuelo</li></ul></div>
+ <div class="no"><b>No incluido</b><ul><li>Seguro de viaje</li><li>Comidas fuera de casa</li><li>Planes por tu cuenta</li></ul></div></div>
+ </div>
+ <aside class="box" aria-label="Precio y reserva">
+ <div class="tot"><b id="pn"></b><span>por noche, todo incluido</span></div>
+ <div><span class="small">Cuánto tiempo</span><div class="seg" role="group" aria-label="Duración">${DUR.map(d=>`<button type="button" data-dur="${d.n}" aria-pressed="${S.dur===d.n}">${d.t}</button>`).join('')}</div></div>
+ <label for="d-month">Mes en 2027<select id="d-month">${opt(MONTHS,S.month,(v,i)=>[i,v+(green(i)?' · temporada verde':'')])}</select></label>
+ <ul class="brk" id="brk"></ul>
+ <p class="small">Cuanto más tiempo te quedas, menos pagas por noche: el vuelo se reparte entre más días. Precios de ejemplo.</p>
+ <a class="btn" href="#mudanza-${h.id}">Quiero mudarme</a>
+ </aside></div>
+ <div class="mbar"><div><b id="pn2"></b> <span class="small">/noche</span></div><a class="btn" href="#mudanza-${h.id}">Quiero mudarme</a></div>
+ </div>`;
+ const draw=()=>{const b=brk(h,S.dur,1);$('#brk').innerHTML=b.rows.map(r=>`<li><span>${r[0]}</span><span>${eur(r[1])}</span></li>`).join('')+`<li class="g"><span>${LEAF}Compensación del CO₂ (4 t)</span><span>Incluido</span></li><li><span><b>Total por persona</b></span><span><b>${eur(b.tot)}</b></span></li>`;$('#pn').textContent=eur(night(h,S.dur));$('#pn2').textContent=eur(night(h,S.dur))};
+ draw();
+ document.querySelectorAll('[data-dur]').forEach(b=>b.onclick=()=>{S.dur=+b.dataset.dur;document.querySelectorAll('[data-dur]').forEach(x=>x.setAttribute('aria-pressed',+x.dataset.dur===S.dur));draw()});
+ $('#d-month').onchange=e=>{S.month=+e.target.value};
+ $('#gal').onclick=e=>{const b=e.target.closest('[data-i]');if(b)lbOpen(P,+b.dataset.i)};
+}
+function flow(id,step){
+ const h=H.find(x=>x.id===id);if(!h)return route('inicio');
+ const bar=`<ol class="steps" aria-label="Paso ${step} de 3">${[1,2,3].map(i=>`<li class="${i<=step?'on':''}"></li>`).join('')}</ol>`;
+ if(step===1){
+  app.innerHTML=`<div class="view wrap flow">${bar}<h1 class="sign">Tu mudanza</h1><p>Repasa la casa, cuándo vas y cuánta gente.</p>
+  <div class="panel"><div class="sum">${img(pics(h)[0].src,h.t)}<div><b>${h.t}</b><p class="small">${h.l}</p><p class="small">${MONTHS[S.month]} de 2027 · ${durT()} · ${S.dur} noches</p></div></div></div>
+  <div class="panel"><b>¿Cuántos os mudáis?</b><div class="stepper"><button type="button" id="mi" aria-label="Una persona menos">−</button><output id="tv">${S.trav}</output><button type="button" id="pl" aria-label="Una persona más">+</button><span class="small">Cada uno con su habitación.</span></div>
+  <p>Total estimado: <b id="tt">${eur(brk(h,S.dur,S.trav).tot)}</b> <span class="small">(la compensación del CO₂ va incluida)</span></p></div>
+  <div class="acts"><a class="btn ghost" href="#casa-${h.id}">Volver</a><a class="btn" href="#contrato-${h.id}">Seguir</a></div></div>`;
+  const set=v=>{S.trav=Math.max(1,Math.min(4,v));$('#tv').textContent=S.trav;$('#tt').textContent=eur(brk(h,S.dur,S.trav).tot)};
+  $('#mi').onclick=()=>set(S.trav-1);$('#pl').onclick=()=>set(S.trav+1);
+ }else if(step===2){
+  const cl=['Saludaré a mis vecinos cada mañana.','Probaré el gallo pinto antes de opinar.','Nadie me preguntará a qué hora vuelvo, y yo tampoco preguntaré.','Compraré en el pueblo antes que en el súper.','Dejaré la casa como me la encontré.'];
+  app.innerHTML=`<div class="view wrap flow">${bar}<h1 class="sign">Firma el contrato</h1><p>Sin fianza de tres meses. Solo cinco cláusulas.</p>
+  <div class="panel" id="cls">${cl.map((c,i)=>`<label class="clause" for="c${i}"><input type="checkbox" id="c${i}"><span>${c}</span></label>`).join('')}</div>
+  <p class="small">Esto es un prototipo: no se pide ningún dato ni se hace ningún pago.</p>
+  <div class="acts"><a class="btn ghost" href="#mudanza-${h.id}">Volver</a><button class="btn" id="sign" type="button">Firmar y recibir mi llave</button></div></div>`;
+  $('#sign').onclick=()=>{if(![...document.querySelectorAll('#cls input')].every(i=>i.checked)){toast('Te falta marcar alguna cláusula.');return}location.hash='llave-'+h.id};
+ }else{
+  app.innerHTML=`<div class="view wrap flow">${bar}<div class="keyart">${KEY}</div>
+  <h1 class="sign">Tu llave ya está de camino</h1><p>${h.t}, ${h.l}. ${MONTHS[S.month]} de 2027, ${durT().toLowerCase()}. ${h.fam.replace(/^la/,'La')} ya sabe que llegas.</p>
+  <div class="giftcard" style="margin-top:20px">${KEY}<div><b>Cuando vuelvas, te damos 3 copias</b><p>Cada copia lleva un QR para regalar a alguien de tu familia o a un amigo: un día trabajando en un oficio local. Y por cada copia que se use, plantamos un árbol.</p></div></div>
+  <p class="small" style="margin-top:14px">Prototipo: no se ha hecho ninguna reserva ni ningún pago, y no se ha guardado ningún dato.</p>
+  <div class="acts" style="margin-top:12px"><a class="btn ghost" href="#inicio">Ver más casas</a><a class="btn" href="#copia">Ver cómo es una copia</a></div></div>`;
+ }
+}
+function copia(){
+ app.innerHTML=`<div class="view wrap flow"><div class="giftcard">${KEY}<div><h1 class="sign" style="margin:0;font-size:clamp(30px,4vw,44px)">Te han dejado una copia de su llave</h1><p><span class="rot" id="rot">${FAM[0]}</span> ha vuelto de Costa Rica y te ha guardado una de sus tres copias. Con ella te llevas un regalo.</p></div></div>
+ <h2 class="big sign" style="margin-top:32px;font-size:clamp(28px,3.4vw,40px)">Elige tu día con un oficio local</h2>
+ <form class="opts" id="of">${OF.map((o,i)=>`<label class="opt" for="o-${o.id}"><input type="radio" name="of" id="o-${o.id}" value="${o.id}"${i===0?' checked':''}>${img(o.img,o.t)}<div><b>${o.t}</b><span>${o.d}</span></div></label>`).join('')}
+ <button class="btn" type="submit">Usar mi copia</button></form>
+ <div class="tree">${TREE}<div><b>Tu copia planta un árbol</b><p>Cada vez que alguien usa una copia, plantamos un árbol en Costa Rica con Huella del Futuro, el programa nacional de reforestación que marca cada árbol en un mapa. Una copia, un árbol.</p></div></div></div>`;
+ let i=0;clearInterval(rotT);
+ if(!matchMedia('(prefers-reduced-motion:reduce)').matches) rotT=setInterval(()=>{const r=$('#rot');if(!r){clearInterval(rotT);return}i=(i+1)%FAM.length;r.textContent=FAM[i];r.style.animation='none';r.offsetWidth;r.style.animation=''},2200);
+ $('#of').onsubmit=e=>{e.preventDefault();const o=OF.find(x=>x.id===new FormData(e.target).get('of'));toast(`Hecho (en el prototipo): ${o.t.toLowerCase()} y un árbol plantado.`)};
+}
+function como(){
+ const ex=['volcan','manzanillo','cafetal','nicoya'].map(id=>H.find(h=>h.id===id));
+ app.innerHTML=`<div class="view wrap"><section class="pg"><h1 class="sign">Cómo funciona</h1>
+ <p>Te vas a vivir una temporada a una comunidad de Costa Rica. No es una escapada ni un resort: es tiempo suficiente para tener tu rutina, tus horarios y tus vecinos.</p></section>
+ <ol class="how">${[['Ves el cartel','«Se alquila. Tu primer piso con vistas al volcán», en tu calle.'],['Escaneas','El QR te trae a este portal.'],['Firmas','Casa, mes y tiempo. Vuelo, estancia y CO₂ en un pack.'],['Te mudas','Tu llave, tus vecinos y tu tiempo.'],['Haces copias','Vuelves con 3 llaves para regalar.']].map((s,i)=>`<li><span class="n">${i+1}</span><b>${s[0]}</b><p>${s[1]}</p></li>`).join('')}</ol>
+ <section class="band"><h2 class="big sign">Tres partes</h2><div class="three">
+ <div><span class="k">Tu llave</span><b>Tu espacio</b><p>Una habitación solo tuya, con baño propio, en una posada de turismo rural de la propia comunidad.</p></div>
+ <div><span class="k">Tus vecinos</span><b>Tu gente</b><p>Una familia tica que vive al lado. Te enseña el mejor café del pueblo. Cenas con ellos si quieres, y nadie te pregunta a qué hora vuelves.</p></div>
+ <div><span class="k">Tu RuTica</span><b>Tu tiempo</b><p>Sin guía ni excursión a las nueve en punto: el día lo decides tú. Y, si te apetece, lo cuentas.</p></div></div></section>
+ <section class="band"><h2 class="big sign">Un día cualquiera</h2><div class="days">${ex.map(h=>`<article>${img(pics(h)[0].src,h.t)}<h3>${h.l.split(',')[0]}</h3><ul>${h.rut.map(r=>`<li><b>${r[0]}</b><span>${r[1]}</span></li>`).join('')}</ul></article>`).join('')}</div><p class="small" style="margin-top:10px">Ejemplos de días en cuatro de las casas.</p></section>
+ <section class="band faq"><h2 class="big sign">Preguntas</h2>
+ <details open><summary>¿Cuánto tiempo me quedo?</summary><p>Lo que quieras, siempre que sea una estancia larga: de dos semanas en adelante. Tres semanas, un mes o más.</p></details>
+ <details><summary>¿Dónde duermo?</summary><p>En una posada de turismo rural: una casa de la comunidad con habitaciones con baño propio. La ley costarricense (Ley 8724, reformada por la Ley 10049) las define como alojamientos para compartir las costumbres de las familias que viven en el campo.</p></details>
+ <details><summary>¿Cuándo es mejor ir?</summary><p>Todo el año. De mayo a noviembre es temporada verde. En septiembre y octubre, los meses más lluviosos, te recomendamos el Caribe y el Valle Central.</p></details>
+ <details><summary>¿Qué incluye el precio?</summary><p>Vuelo de ida y vuelta, habitación, desayuno y cena con la familia, actividades, traslados y la compensación del CO₂ del vuelo. En este prototipo los precios son de ejemplo.</p></details>
+ <details><summary>¿Qué son las copias?</summary><p>Al volver te damos tres copias de tu llave con un QR. Quien recibe una se lleva un día trabajando en un oficio local, y por cada copia que se usa plantamos un árbol.</p></details>
+ </section></div>`;
+}
+function huella(){
+ app.innerHTML=`<div class="view"><div class="wrap"><section class="pg"><h1 class="sign">Tu huella</h1>
+ <p>Volar a Costa Rica contamina. No lo escondemos: lo compensamos y lo metemos en el precio.</p></section></div>
+ <section class="greenband" style="margin-top:24px"><div class="wrap"><div><h2 class="sign">3 toneladas, compensamos 4</h2><p>Madrid–San José son unos 8.500 km por trayecto. Ida y vuelta, unas 3 toneladas de CO₂ equivalente por persona (estimación propia).</p><p>Compensamos 4 toneladas con el programa que el Instituto Costarricense de Turismo y FONAFIFO pusieron en marcha para que los turistas compensen su huella en el país.</p></div>
+ <div class="ton" aria-label="3 toneladas emitidas, 4 compensadas"><div class="bar em">3 t<small>emite tu vuelo</small></div><div class="bar co">4 t<small>compensamos</small></div></div></div></section>
+ <div class="wrap"><section class="band"><h2 class="big sign">Por qué es sostenible</h2>
+ <div class="reasons"><div><b>${LEAF}Vives con la comunidad</b><p>Tu dinero se queda en posadas de familias y asociaciones locales.</p></div><div><b>${LEAF}Te quedas más tiempo</b><p>Un vuelo para muchas noches, no para un fin de semana.</p></div><div><b>${LEAF}Cada copia, un árbol</b><p>Por cada copia de llave que se usa, un árbol con Huella del Futuro.</p></div></div></section></div></div>`;
+}
+const VIEWS={inicio:home,'como-funciona':como,'tu-huella':huella,copia:copia};
+function route(force){
+ $('#toast').classList.remove('on');lbClose();clearInterval(rotT);
+ const h=(force||location.hash.slice(1)||'inicio');let m;
+ if(m=h.match(/^casa-(\w+)$/)) detail(m[1]);
+ else if(m=h.match(/^mudanza-(\w+)$/)) flow(m[1],1);
+ else if(m=h.match(/^contrato-(\w+)$/)) flow(m[1],2);
+ else if(m=h.match(/^llave-(\w+)$/)) flow(m[1],3);
+ else (VIEWS[h]||home)();
+ const top=/^(casa|mudanza|contrato|llave)-/.test(h)?'inicio':(VIEWS[h]?h:'inicio');
+ document.querySelectorAll('[data-nav]').forEach(a=>{if(a.dataset.nav===top)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
+ if(!force) window.scrollTo(0,0);
+}
+document.addEventListener('click',e=>{
+ const f=e.target.closest('[data-fav]');if(!f)return;
+ e.preventDefault();e.stopPropagation();
+ const id=f.dataset.fav;S.favs[id]=!S.favs[id];if(!S.favs[id])delete S.favs[id];
+ try{localStorage.setItem('eat-favs',JSON.stringify(S.favs))}catch(err){}
+ f.setAttribute('aria-pressed',!!S.favs[id]);f.setAttribute('aria-label',S.favs[id]?'Quitar de guardadas':'Guardar casa');
+ toast(S.favs[id]?'Casa guardada':'Casa quitada de guardadas');
+});
+addEventListener('hashchange',()=>route());
+route();
+}
+</script>
+</body>
+</html>
